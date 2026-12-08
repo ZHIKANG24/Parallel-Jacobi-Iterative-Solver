@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Jacobi_CUDA/Jacobi_CUDA.vcxproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="Jacobi_MPI/Jacobi_MPI.vcxproj" Id="50f71d26-d123-4eac-bf12-deee1c742581" />
+  <Project Path="Jacobi_OpenMP/Jacobi_OpenMP.vcxproj" Id="30dbd327-fc2d-4e07-ae55-bc8c0adbb55c" />
+  <Project Path="Jacobi_Sequential/Jacobi_Sequential.vcxproj" Id="cc4719fe-7936-48c0-b267-c6bce3a33c70" />
+</Solution>
