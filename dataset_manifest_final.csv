@@ -1,0 +1,101 @@
+dataset,matrix_size,nonzeros,iterations,dataset_type,original_dataset,original_size,row_start,row_end,column_start,column_end,source
+Norris__fv2_sub_6.mtx,6,16,11,Principal Submatrix,Norris__fv2.mtx,9801,1,6,1,6,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_38.mtx,38,112,11,Principal Submatrix,Norris__fv2.mtx,9801,1,38,1,38,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Pothen__mesh1e1.mtx,48,306,56,Original,Pothen__mesh1e1.mtx,48,1,48,1,48,https://sparse.tamu.edu/MM/Pothen/mesh1e1.tar.gz
+HB__bcsstm02.mtx,66,66,1,Original,HB__bcsstm02.mtx,66,1,66,1,66,https://sparse.tamu.edu/MM/HB/bcsstm02.tar.gz
+Norris__fv2_sub_71.mtx,71,211,11,Principal Submatrix,Norris__fv2.mtx,9801,1,71,1,71,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_104.mtx,104,336,21,Principal Submatrix,Norris__fv2.mtx,9801,1,104,1,104,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_137.mtx,137,633,24,Principal Submatrix,Norris__fv2.mtx,9801,1,137,1,137,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm22.mtx,138,138,1,Original,HB__bcsstm22.mtx,138,1,138,1,138,https://sparse.tamu.edu/MM/HB/bcsstm22.tar.gz
+HB__bcsstm05.mtx,153,153,1,Original,HB__bcsstm05.mtx,153,1,153,1,153,https://sparse.tamu.edu/MM/HB/bcsstm05.tar.gz
+Norris__fv2_sub_169.mtx,169,921,24,Principal Submatrix,Norris__fv2.mtx,9801,1,169,1,169,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_202.mtx,202,1212,29,Principal Submatrix,Norris__fv2.mtx,9801,1,202,1,202,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_235.mtx,235,1509,36,Principal Submatrix,Norris__fv2.mtx,9801,1,235,1,235,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_268.mtx,268,1806,36,Principal Submatrix,Norris__fv2.mtx,9801,1,268,1,268,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Pothen__mesh3e1.mtx,289,1377,61,Original,Pothen__mesh3e1.mtx,289,1,289,1,289,https://sparse.tamu.edu/MM/Pothen/mesh3e1.tar.gz
+Norris__fv2_sub_300.mtx,300,2088,36,Principal Submatrix,Norris__fv2.mtx,9801,1,300,1,300,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Pothen__mesh2e1.mtx,306,2018,848,Original,Pothen__mesh2e1.mtx,306,1,306,1,306,https://sparse.tamu.edu/MM/Pothen/mesh2e1.tar.gz
+Norris__fv2_sub_333.mtx,333,2385,45,Principal Submatrix,Norris__fv2.mtx,9801,1,333,1,333,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_366.mtx,366,2682,45,Principal Submatrix,Norris__fv2.mtx,9801,1,366,1,366,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_399.mtx,399,2973,45,Principal Submatrix,Norris__fv2.mtx,9801,1,399,1,399,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm06.mtx,420,420,1,Original,HB__bcsstm06.mtx,420,1,420,1,420,https://sparse.tamu.edu/MM/HB/bcsstm06.tar.gz
+Norris__fv2_sub_431.mtx,431,3261,52,Principal Submatrix,Norris__fv2.mtx,9801,1,431,1,431,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_464.mtx,464,3558,52,Principal Submatrix,Norris__fv2.mtx,9801,1,464,1,464,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm20.mtx,485,485,1,Original,HB__bcsstm20.mtx,485,1,485,1,485,https://sparse.tamu.edu/MM/HB/bcsstm20.tar.gz
+Norris__fv2_sub_497.mtx,497,3849,52,Principal Submatrix,Norris__fv2.mtx,9801,1,497,1,497,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Bai__dw256B.mtx,512,2500,12,Original,Bai__dw256B.mtx,512,1,512,1,512,https://sparse.tamu.edu/MM/Bai/dw256B.tar.gz
+Norris__fv2_sub_530.mtx,530,4146,58,Principal Submatrix,Norris__fv2.mtx,9801,1,530,1,530,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_562.mtx,562,4434,58,Principal Submatrix,Norris__fv2.mtx,9801,1,562,1,562,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_595.mtx,595,4725,57,Principal Submatrix,Norris__fv2.mtx,9801,1,595,1,595,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_628.mtx,628,5022,62,Principal Submatrix,Norris__fv2.mtx,9801,1,628,1,628,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_661.mtx,661,5319,62,Principal Submatrix,Norris__fv2.mtx,9801,1,661,1,661,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_693.mtx,693,5605,62,Principal Submatrix,Norris__fv2.mtx,9801,1,693,1,693,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_726.mtx,726,5898,65,Principal Submatrix,Norris__fv2.mtx,9801,1,726,1,726,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_759.mtx,759,6195,65,Principal Submatrix,Norris__fv2.mtx,9801,1,759,1,759,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_792.mtx,792,6490,65,Principal Submatrix,Norris__fv2.mtx,9801,1,792,1,792,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm19.mtx,817,817,1,Original,HB__bcsstm19.mtx,817,1,817,1,817,https://sparse.tamu.edu/MM/HB/bcsstm19.tar.gz
+Norris__fv2_sub_824.mtx,824,6774,67,Principal Submatrix,Norris__fv2.mtx,9801,1,824,1,824,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_857.mtx,857,7071,67,Principal Submatrix,Norris__fv2.mtx,9801,1,857,1,857,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_890.mtx,890,7368,67,Principal Submatrix,Norris__fv2.mtx,9801,1,890,1,890,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_923.mtx,923,7659,69,Principal Submatrix,Norris__fv2.mtx,9801,1,923,1,923,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_955.mtx,955,7947,69,Principal Submatrix,Norris__fv2.mtx,9801,1,955,1,955,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_988.mtx,988,8244,69,Principal Submatrix,Norris__fv2.mtx,9801,1,988,1,988,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1021.mtx,1021,8535,71,Principal Submatrix,Norris__fv2.mtx,9801,1,1021,1,1021,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1054.mtx,1054,8832,71,Principal Submatrix,Norris__fv2.mtx,9801,1,1054,1,1054,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm08.mtx,1074,1074,1,Original,HB__bcsstm08.mtx,1074,1,1074,1,1074,https://sparse.tamu.edu/MM/HB/bcsstm08.tar.gz
+HB__bcsstm09.mtx,1083,1083,1,Original,HB__bcsstm09.mtx,1083,1,1083,1,1083,https://sparse.tamu.edu/MM/HB/bcsstm09.tar.gz
+Norris__fv2_sub_1086.mtx,1086,9120,71,Principal Submatrix,Norris__fv2.mtx,9801,1,1086,1,1086,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1119.mtx,1119,9411,72,Principal Submatrix,Norris__fv2.mtx,9801,1,1119,1,1119,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1152.mtx,1152,9708,72,Principal Submatrix,Norris__fv2.mtx,9801,1,1152,1,1152,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1185.mtx,1185,10005,72,Principal Submatrix,Norris__fv2.mtx,9801,1,1185,1,1185,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1217.mtx,1217,10287,73,Principal Submatrix,Norris__fv2.mtx,9801,1,1217,1,1217,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1250.mtx,1250,10584,73,Principal Submatrix,Norris__fv2.mtx,9801,1,1250,1,1250,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1283.mtx,1283,10881,73,Principal Submatrix,Norris__fv2.mtx,9801,1,1283,1,1283,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1316.mtx,1316,11172,74,Principal Submatrix,Norris__fv2.mtx,9801,1,1316,1,1316,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1348.mtx,1348,11460,74,Principal Submatrix,Norris__fv2.mtx,9801,1,1348,1,1348,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1381.mtx,1381,11757,74,Principal Submatrix,Norris__fv2.mtx,9801,1,1381,1,1381,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1414.mtx,1414,12048,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1414,1,1414,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1447.mtx,1447,12345,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1447,1,1447,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm11.mtx,1473,1473,1,Original,HB__bcsstm11.mtx,1473,1,1473,1,1473,https://sparse.tamu.edu/MM/HB/bcsstm11.tar.gz
+Norris__fv2_sub_1480.mtx,1480,12642,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1480,1,1480,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1512.mtx,1512,12924,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1512,1,1512,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1545.mtx,1545,13221,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1545,1,1545,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1578.mtx,1578,13518,75,Principal Submatrix,Norris__fv2.mtx,9801,1,1578,1,1578,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1611.mtx,1611,13809,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1611,1,1611,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1643.mtx,1643,14097,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1643,1,1643,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1676.mtx,1676,14394,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1676,1,1676,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1709.mtx,1709,14685,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1709,1,1709,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1742.mtx,1742,14982,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1742,1,1742,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1774.mtx,1774,15270,76,Principal Submatrix,Norris__fv2.mtx,9801,1,1774,1,1774,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1807.mtx,1807,15561,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1807,1,1807,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1840.mtx,1840,15858,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1840,1,1840,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1873.mtx,1873,16155,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1873,1,1873,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1905.mtx,1905,16437,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1905,1,1905,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm26.mtx,1922,1922,1,Original,HB__bcsstm26.mtx,1922,1,1922,1,1922,https://sparse.tamu.edu/MM/HB/bcsstm26.tar.gz
+Norris__fv2_sub_1938.mtx,1938,16734,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1938,1,1938,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_1971.mtx,1971,17031,77,Principal Submatrix,Norris__fv2.mtx,9801,1,1971,1,1971,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2004.mtx,2004,17322,77,Principal Submatrix,Norris__fv2.mtx,9801,1,2004,1,2004,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2036.mtx,2036,17610,77,Principal Submatrix,Norris__fv2.mtx,9801,1,2036,1,2036,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2069.mtx,2069,17907,77,Principal Submatrix,Norris__fv2.mtx,9801,1,2069,1,2069,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2102.mtx,2102,18198,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2102,1,2102,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2135.mtx,2135,18495,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2135,1,2135,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2167.mtx,2167,18783,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2167,1,2167,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2200.mtx,2200,19074,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2200,1,2200,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2233.mtx,2233,19371,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2233,1,2233,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2266.mtx,2266,19668,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2266,1,2266,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2298.mtx,2298,19950,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2298,1,2298,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2331.mtx,2331,20247,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2331,1,2331,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2364.mtx,2364,20544,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2364,1,2364,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2397.mtx,2397,20835,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2397,1,2397,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Norris__fv2_sub_2429.mtx,2429,21123,78,Principal Submatrix,Norris__fv2.mtx,9801,1,2429,1,2429,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+Bates__Chem97ZtZ.mtx,2541,7361,59,Original,Bates__Chem97ZtZ.mtx,2541,1,2541,1,2541,https://sparse.tamu.edu/MM/Bates/Chem97ZtZ.tar.gz
+HB__bcsstm23.mtx,3134,3134,1,Original,HB__bcsstm23.mtx,3134,1,3134,1,3134,https://sparse.tamu.edu/MM/HB/bcsstm23.tar.gz
+Wang__swang1.mtx,3169,20841,22,Original,Wang__swang1.mtx,3169,1,3169,1,3169,https://sparse.tamu.edu/MM/Wang/swang1.tar.gz
+JGD_BIBD__bibd_81_2.mtx,3240,3240,1,Original,JGD_BIBD__bibd_81_2.mtx,3240,1,3240,1,3240,https://sparse.tamu.edu/MM/JGD_BIBD/bibd_81_2.tar.gz
+HB__bcsstm24.mtx,3562,3562,1,Original,HB__bcsstm24.mtx,3562,1,3562,1,3562,https://sparse.tamu.edu/MM/HB/bcsstm24.tar.gz
+HB__bcsstm21.mtx,3600,3600,1,Original,HB__bcsstm21.mtx,3600,1,3600,1,3600,https://sparse.tamu.edu/MM/HB/bcsstm21.tar.gz
+Oberwolfach__t2dal_e.mtx,4257,4257,1,Original,Oberwolfach__t2dal_e.mtx,4257,1,4257,1,4257,https://sparse.tamu.edu/MM/Oberwolfach/t2dal_e.tar.gz
+Nemeth__nemeth02.mtx,9506,394808,4,Original,Nemeth__nemeth02.mtx,9506,1,9506,1,9506,https://sparse.tamu.edu/MM/Nemeth/nemeth02.tar.gz
+Norris__fv1.mtx,9604,85264,79,Original,Norris__fv1.mtx,9604,1,9604,1,9604,https://sparse.tamu.edu/MM/Norris/fv1.tar.gz
+Norris__fv2.mtx,9801,87025,79,Original,Norris__fv2.mtx,9801,1,9801,1,9801,https://sparse.tamu.edu/MM/Norris/fv2.tar.gz
+HB__bcsstm25.mtx,15439,15439,1,Original,HB__bcsstm25.mtx,15439,1,15439,1,15439,https://sparse.tamu.edu/MM/HB/bcsstm25.tar.gz
