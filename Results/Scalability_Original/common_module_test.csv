@@ -1,1 +1,0 @@
-Implementation,Programming Model,Matrix Size,Requested Workers,Actual Workers,CUDA Block Size,Runs,Average Time (s),Minimum Time (s),Maximum Time (s),Standard Deviation (s),Iterations,Relative Residual,Maximum Error,Accuracy Status,Speedup,Efficiency (%),Time Reduction (%),Iterations Per Second
