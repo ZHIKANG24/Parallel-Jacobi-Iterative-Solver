@@ -57,11 +57,9 @@ int readInt(const string& prompt, int lo, int hi)
 // 2. Load Sequential Baseline
 // ============================================
 
-map<int, double> loadBaseline()
+map<int, double> loadBaseline(const filesystem::path& path)
 {
-    ifstream file(
-        getCSVPath("sequential_benchmark.csv")
-    );
+    ifstream file(path);
 
     if (!file)
         throw runtime_error(
@@ -92,15 +90,6 @@ map<int, double> loadBaseline()
             if (isfinite(time) && time > 0)
                 baseline[stoi(columns[2])] = time;
         }
-    }
-
-    for (int n : MATRIX_SIZES)
-    {
-        if (!baseline.count(n))
-            throw runtime_error(
-                "Missing baseline for size " +
-                to_string(n)
-            );
     }
 
     return baseline;
@@ -305,7 +294,7 @@ void writeResult(
     }
 
     file << ','
-        << iterations / stats.average
+        << (stats.average > 0.0 ? iterations / stats.average : 0.0)
         << '\n';
 
     file.flush();
@@ -637,6 +626,34 @@ SolverResult solveMPI(
 // 7. Main Program
 // ============================================
 
+string readPath(const string& prompt)
+{
+    cout << prompt;
+    string path;
+    if (!getline(cin, path) || path.empty()) throw invalid_argument("Dataset path required.");
+    if (path.size() >= 2 && path.front() == '"' && path.back() == '"')
+        path = path.substr(1, path.size() - 2);
+    return path;
+}
+
+vector<string> listDatasets(const string& folder)
+{
+    vector<string> files;
+    for (const auto& entry : filesystem::directory_iterator(folder))
+        if (entry.is_regular_file() && entry.path().extension() == ".mtx")
+            files.push_back(entry.path().string());
+    sort(files.begin(), files.end());
+    if (files.empty()) throw runtime_error("No .mtx datasets found.");
+    return files;
+}
+
+int parseModel(const string& value)
+{
+    if (value == "1") return 1;
+    if (value == "2") return 2;
+    throw invalid_argument("MPI model must be 1 or 2.");
+}
+
 int main(int argc, char** argv)
 {
     MPI_Init(&argc, &argv);
@@ -648,6 +665,7 @@ int main(int argc, char** argv)
 
     MPI_Comm_size(MPI_COMM_WORLD, &processes);
 
+    int exitCode = 0;
     try
     {
         while (true)
@@ -656,42 +674,72 @@ int main(int argc, char** argv)
 
             int mode = 1;
 
-            int n = 128;
+            vector<string> datasets;
+            filesystem::path outputPath, baselinePath;
+            bool automated = argc > 1;
 
             if (rank == 0)
             {
-                cout << "\n==========================================\n";
-                cout << "    PARALLEL JACOBI ITERATIVE SOLVER\n";
-                cout << "           MPI IMPLEMENTATION\n";
-                cout << "==========================================\n";
-
-                cout << "MPI Processes: "
-                    << processes << '\n';
-
-                cout << "\n[1] Solve Single Matrix\n";
-                cout << "[2] Automatic Performance Benchmark\n";
-                cout << "[3] Correctness Testing\n";
-                cout << "[4] View Results Directory\n";
-                cout << "[0] Exit\n";
-
-                choice = readInt(
-                    "Enter choice: ", 0, 4
-                );
-
-                if (choice == 1)
+                if (automated)
                 {
-                    n = readInt(
-                        "Matrix size: ",
-                        2,
-                        MAX_MATRIX_SIZE
+                    string command = argv[1];
+                    if (command == "--check" && argc == 4)
+                    {
+                        choice = 3;
+                        datasets.push_back(argv[2]);
+                        mode = parseModel(argv[3]);
+                    }
+                    else if (command == "--benchmark" && argc >= 6)
+                    {
+                        choice = 2;
+                        outputPath = argv[2];
+                        baselinePath = argv[3];
+                        mode = parseModel(argv[4]);
+                        for (int i = 5; i < argc; ++i) datasets.push_back(argv[i]);
+                    }
+                    else throw invalid_argument("Usage: --check <dataset.mtx> <model> or --benchmark <output.csv> <sequential.csv> <model> <dataset.mtx> [more datasets]");
+                }
+                else
+                {
+                    cout << "\n==========================================\n";
+                    cout << "    PARALLEL JACOBI ITERATIVE SOLVER\n";
+                    cout << "           MPI IMPLEMENTATION\n";
+                    cout << "==========================================\n";
+
+                    cout << "MPI Processes: "
+                        << processes << '\n';
+
+                    cout << "\n[1] Solve Single Matrix\n";
+                    cout << "[2] Automatic Performance Benchmark\n";
+                    cout << "[3] Correctness Testing\n";
+                    cout << "[4] View Results Directory\n";
+                    cout << "[0] Exit\n";
+
+                    choice = readInt(
+                        "Enter choice: ", 0, 4
                     );
 
-                    cout << "\n[1] Allgatherv\n";
-                    cout << "[2] Allgatherv Reciprocal\n";
+                    if (choice == 1)
+                    {
+                        datasets.push_back(readPath("Dataset file (.mtx): "));
 
-                    mode = readInt(
-                        "Select model: ", 1, 2
-                    );
+                        cout << "\n[1] Allgatherv\n";
+                        cout << "[2] Allgatherv Reciprocal\n";
+
+                        mode = readInt(
+                            "Select model: ", 1, 2
+                        );
+                    }
+                    if (choice == 2 || choice == 3)
+                    {
+                        datasets = listDatasets(readPath("Dataset folder: "));
+                        if (choice == 2)
+                        {
+                            mode = readInt("Model (1 = Allgatherv, 2 = Reciprocal): ", 1, 2);
+                            baselinePath = getCSVPath("sequential_benchmark.csv");
+                            outputPath = getCSVPath("mpi_benchmark_p" + to_string(processes) + ".csv");
+                        }
+                    }
                 }
             }
 
@@ -700,10 +748,8 @@ int main(int argc, char** argv)
                 0, MPI_COMM_WORLD
             );
 
-            MPI_Bcast(
-                &n, 1, MPI_INT,
-                0, MPI_COMM_WORLD
-            );
+            int datasetCount = static_cast<int>(datasets.size());
+            MPI_Bcast(&datasetCount, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
             MPI_Bcast(
                 &mode, 1, MPI_INT,
@@ -728,21 +774,8 @@ int main(int argc, char** argv)
 
             config.recordHistory = choice == 1;
 
-            vector<int> sizes =
-                choice == 1
-                ? vector<int>{n}
-            : choice == 2
-                ? MATRIX_SIZES
-                : vector<int>{
-                    3, 16, 128, 256, 512, 1025
-            };
-
-            vector<int> modes =
-                choice == 1
-                ? vector<int>{mode}
-            : choice == 2
-                ? vector<int>{1}
-            : vector<int>{ 1, 2 };
+            vector<int> modes = (choice == 3 && !automated)
+                ? vector<int>{1, 2} : vector<int>{ mode };
 
             map<int, double> baseline;
 
@@ -750,15 +783,8 @@ int main(int argc, char** argv)
 
             if (rank == 0 && choice == 2)
             {
-                baseline = loadBaseline();
-
-                file.open(
-                    getCSVPath(
-                        "mpi_benchmark_p" +
-                        to_string(processes) +
-                        ".csv"
-                    )
-                );
+                baseline = loadBaseline(baselinePath);
+                file.open(outputPath);
 
                 if (!file)
                     throw runtime_error(
@@ -772,13 +798,19 @@ int main(int argc, char** argv)
 
             int total = 0;
 
-            for (int size : sizes)
+            bool allPassed = true;
+            for (int datasetIndex = 0; datasetIndex < datasetCount; ++datasetIndex)
             {
                 MatrixData data;
+                int size = 0;
 
                 if (rank == 0)
                 {
-                    data = generateMatrix(size);
+                    data = loadMatrix(datasets[datasetIndex]);
+                    size = data.n;
+                    cout << "Dataset: " << datasets[datasetIndex] << endl;
+                    if (choice == 2 && !baseline.count(size))
+                        throw runtime_error("Missing sequential baseline for size " + to_string(size));
 
                     if (!validateConfig(config) ||
                         !checkDiagonalDominance(data))
@@ -788,6 +820,8 @@ int main(int argc, char** argv)
                         );
                     }
                 }
+
+                MPI_Bcast(&size, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
                 for (int m : modes)
                 {
@@ -844,6 +878,7 @@ int main(int argc, char** argv)
 
                         if (rank == 0)
                         {
+                            allPassed = allPassed && result.accuracyPassed;
                             if (choice != 2)
                             {
                                 show(result);
@@ -924,6 +959,12 @@ int main(int argc, char** argv)
 
                 cout << "\nBenchmark Completed.\n";
             }
+            if (automated)
+            {
+                if (rank == 0) exitCode = allPassed ? 0 : 1;
+                MPI_Bcast(&exitCode, 1, MPI_INT, 0, MPI_COMM_WORLD);
+                break;
+            }
         }
     }
     catch (const exception& error)
@@ -939,5 +980,5 @@ int main(int argc, char** argv)
 
     MPI_Finalize();
 
-    return 0;
+    return exitCode;
 }

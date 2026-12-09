@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -10,6 +9,7 @@
 #include <stdexcept>
 #include <sstream>
 #include <string>
+#include <filesystem>
 
 #include "../Common/MatrixUtils.h"
 #include "../Common/BenchmarkUtils.h"
@@ -227,8 +227,8 @@ void displayConfiguration(
         << ": 1\n";
 
     cout << setw(28)
-        << "Random Seed"
-        << ": " << RANDOM_SEED << endl;
+        << "Dataset Source"
+        << ": External Matrix Market file\n";
 
     cout << scientific << setprecision(2);
 
@@ -392,21 +392,39 @@ void exportConvergenceHistory(
 // 8. Solve Single Matrix
 // ============================================
 
+string readDatasetPath(const string& message)
+{
+    cout << message;
+    string path;
+    if (!getline(cin, path) || path.empty())
+        throw invalid_argument("A dataset path is required.");
+    if (path.size() >= 2 && path.front() == '"' && path.back() == '"')
+        path = path.substr(1, path.size() - 2);
+    return path;
+}
+
+vector<string> listDatasets(const string& folder)
+{
+    vector<string> files;
+    for (const auto& entry : std::filesystem::directory_iterator(folder))
+    {
+        if (entry.is_regular_file() && entry.path().extension() == ".mtx")
+            files.push_back(entry.path().string());
+    }
+    sort(files.begin(), files.end());
+    if (files.empty())
+        throw runtime_error("No .mtx datasets found in: " + folder);
+    return files;
+}
+
 void runSingleSolver()
 {
-    int n = readInteger(
-        "Enter matrix size (2 - 8192): ",
-        2,
-        MAX_MATRIX_SIZE
-    );
-
+    string filename = readDatasetPath("Enter dataset file path (.mtx): ");
     SolverConfig config;
-
     config.recordHistory = true;
 
-    cout << "\nGenerating coefficient matrix...\n";
-
-    MatrixData data = generateMatrix(n);
+    cout << "\nLoading external coefficient matrix...\n";
+    MatrixData data = loadMatrix(filename);
 
     displayConfiguration(data, config);
 
@@ -428,15 +446,12 @@ void runSingleSolver()
 // 9. Automatic Performance Benchmark
 // ============================================
 
-void runBenchmark()
+bool runBenchmark(const vector<string>& datasets,
+    const std::filesystem::path& path)
 {
     SolverConfig config;
 
     config.recordHistory = false;
-
-    auto path = getCSVPath(
-        "sequential_benchmark.csv"
-    );
 
     ofstream file(path);
 
@@ -458,12 +473,15 @@ void runBenchmark()
     cout << "Warm-up runs: "
         << WARMUP_RUNS << endl;
 
-    for (int n : MATRIX_SIZES)
-    {
-        cout << "\nTesting matrix size: "
-            << n << " x " << n << endl;
+    bool benchmarkPassed = true;
 
-        MatrixData data = generateMatrix(n);
+    for (const string& filename : datasets)
+    {
+        MatrixData data = loadMatrix(filename);
+        int n = data.n;
+        cout << "\nDataset: " << filename << endl;
+        cout << "Testing matrix size: "
+            << n << " x " << n << endl;
 
         vector<double> times;
 
@@ -530,6 +548,8 @@ void runBenchmark()
                 << endl;
         }
 
+        benchmarkPassed = benchmarkPassed && allPassed;
+
         BenchmarkStats stats =
             calculateStatistics(times);
 
@@ -539,7 +559,7 @@ void runBenchmark()
                 ) / BENCHMARK_RUNS;
 
         double iterationsPerSecond =
-            averageIterations / stats.average;
+            stats.average > 0.0 ? averageIterations / stats.average : 0.0;
 
         cout << "\nAverage Time       : "
             << stats.average << " s\n";
@@ -603,6 +623,7 @@ void runBenchmark()
 
     cout << "CSV saved to:\n"
         << path.string() << endl;
+    return benchmarkPassed;
 }
 
 
@@ -614,10 +635,8 @@ void runCorrectnessTest()
 {
     SolverConfig config;
 
-    vector<int> testSizes =
-    {
-        3, 16, 128, 256, 512, 1025
-    };
+    vector<string> datasets = listDatasets(
+        readDatasetPath("Enter dataset folder path: "));
 
     int passed = 0;
 
@@ -631,9 +650,10 @@ void runCorrectnessTest()
         << setw(16) << "Max Error"
         << "Status\n";
 
-    for (int n : testSizes)
+    for (const string& filename : datasets)
     {
-        MatrixData data = generateMatrix(n);
+        MatrixData data = loadMatrix(filename);
+        int n = data.n;
 
         SolverResult result =
             solveSequential(data, config);
@@ -661,11 +681,11 @@ void runCorrectnessTest()
 
     cout << "\nTests passed: "
         << passed << "/"
-        << testSizes.size() << endl;
+        << datasets.size() << endl;
 
     cout << "Final Status: "
         << (passed == static_cast<int>(
-            testSizes.size()
+            datasets.size()
             )
             ? "ALL TESTS PASSED"
             : "SOME TESTS FAILED")
@@ -677,8 +697,39 @@ void runCorrectnessTest()
 // 11. Main Function
 // ============================================
 
-int main()
+int main(int argc, char* argv[])
 {
+    if (argc > 1)
+    {
+        try
+        {
+            string mode = argv[1];
+            if (mode == "--check" && argc == 3)
+            {
+                MatrixData data = loadMatrix(argv[2]);
+                SolverConfig config;
+                SolverResult result = solveSequential(data, config);
+                displayResults(result, data);
+                return result.accuracyPassed ? 0 : 1;
+            }
+            if (mode == "--benchmark" && argc >= 4)
+            {
+                vector<string> datasets;
+                for (int i = 3; i < argc; ++i)
+                    datasets.push_back(argv[i]);
+                return runBenchmark(datasets, argv[2]) ? 0 : 1;
+            }
+            cerr << "Usage: Jacobi_Sequential --check <dataset.mtx>\n"
+                << "       Jacobi_Sequential --benchmark <output.csv> <dataset.mtx> [more datasets...]\n";
+            return 2;
+        }
+        catch (const exception& error)
+        {
+            cerr << "Error: " << error.what() << endl;
+            return 1;
+        }
+    }
+
     while (true)
     {
         try
@@ -700,7 +751,9 @@ int main()
                 break;
 
             case 2:
-                runBenchmark();
+                runBenchmark(
+                    listDatasets(readDatasetPath("Enter dataset folder path: ")),
+                    getCSVPath("sequential_benchmark.csv"));
                 break;
 
             case 3:

@@ -576,13 +576,9 @@ void displayGPUInformation()
 // 9. Load Sequential Benchmark
 // ============================================
 
-map<int, double> loadBaseline()
+map<int, double> loadBaseline(const filesystem::path& path)
 {
-    ifstream file(
-        getCSVPath(
-            "sequential_benchmark.csv"
-        )
-    );
+    ifstream file(path);
 
     if (!file)
         throw runtime_error(
@@ -621,16 +617,8 @@ map<int, double> loadBaseline()
         }
     }
 
-    for (int n : MATRIX_SIZES)
-    {
-        if (!baseline.count(n))
-        {
-            throw runtime_error(
-                "Missing baseline for size " +
-                to_string(n)
-            );
-        }
-    }
+    if (baseline.empty())
+        throw runtime_error("No valid sequential benchmark results.");
 
     return baseline;
 }
@@ -743,7 +731,7 @@ void saveHistory(
 // 12. Benchmark Statistics and CSV
 // ============================================
 
-void writeResult(
+bool writeResult(
     ofstream& file,
     const vector<SolverResult>& runs,
     double baseline)
@@ -868,7 +856,7 @@ void writeResult(
     }
 
     double ips =
-        iterations / stats.average;
+        stats.average > 0.0 ? iterations / stats.average : 0.0;
 
     file << ','
         << ips
@@ -889,6 +877,7 @@ void writeResult(
         << '\n';
 
     cout << "=======================================\n";
+    return passed;
 }
 
 
@@ -919,19 +908,93 @@ void displayMenu()
 // 14. Main Program
 // ============================================
 
-int main()
+string readDatasetPath(const string& prompt)
+{
+    cout << prompt;
+    string path;
+    if (!getline(cin, path) || path.empty())
+        throw invalid_argument("Dataset path is required.");
+    if (path.size() >= 2 && path.front() == '"' && path.back() == '"')
+        path = path.substr(1, path.size() - 2);
+    return path;
+}
+
+vector<string> listDatasets(const string& folder)
+{
+    vector<string> files;
+    for (const auto& entry : filesystem::directory_iterator(folder))
+        if (entry.is_regular_file() && entry.path().extension() == ".mtx")
+            files.push_back(entry.path().string());
+    sort(files.begin(), files.end());
+    if (files.empty()) throw runtime_error("No .mtx datasets found.");
+    return files;
+}
+
+int parseArgument(const string& value, int lo, int hi)
+{
+    size_t used = 0;
+    int number = stoi(value, &used);
+    if (used != value.size() || number < lo || number > hi)
+        throw invalid_argument("Invalid numeric argument: " + value);
+    return number;
+}
+
+int parseBlock(const string& value)
+{
+    int block = parseArgument(value, 64, 512);
+    if (block != 64 && block != 128 && block != 256 && block != 512)
+        throw invalid_argument("Block size must be 64, 128, 256 or 512.");
+    return block;
+}
+
+int main(int argc, char* argv[])
 {
     try
     {
         displayGPUInformation();
 
+        const bool automated = argc > 1;
         while (true)
         {
-            displayMenu();
-
-            int choice = readInt(
-                "Enter choice: ", 0, 6
-            );
+            int choice = 0;
+            vector<string> datasets;
+            vector<int> modes = { 1, 2 };
+            vector<int> blocks = { 256 };
+            filesystem::path outputPath, baselinePath;
+            if (automated)
+            {
+                string command = argv[1];
+                if (command == "--check" && argc == 5)
+                {
+                    choice = 3;
+                    datasets.push_back(argv[2]);
+                    blocks = { parseBlock(argv[3]) };
+                    modes = { parseArgument(argv[4], 1, 2) };
+                }
+                else if (command == "--benchmark" && argc >= 7)
+                {
+                    choice = 2;
+                    outputPath = argv[2];
+                    baselinePath = argv[3];
+                    blocks = { parseBlock(argv[4]) };
+                    modes = { parseArgument(argv[5], 1, 2) };
+                    for (int i = 6; i < argc; ++i) datasets.push_back(argv[i]);
+                }
+                else if (command == "--scalability" && argc >= 5)
+                {
+                    choice = 5;
+                    outputPath = argv[2];
+                    baselinePath = argv[3];
+                    blocks.assign(CUDA_BLOCK_SIZES.begin(), CUDA_BLOCK_SIZES.end());
+                    for (int i = 4; i < argc; ++i) datasets.push_back(argv[i]);
+                }
+                else throw invalid_argument("Usage: --check <dataset.mtx> <blockSize> <model> or --benchmark <output.csv> <sequential.csv> <blockSize> <model> <dataset.mtx> [more datasets] or --scalability <output.csv> <sequential.csv> <dataset.mtx> [more datasets]");
+            }
+            else
+            {
+                displayMenu();
+                choice = readInt("Enter choice: ", 0, 6);
+            }
 
             if (choice == 0)
                 break;
@@ -956,41 +1019,17 @@ int main()
 
             config.recordHistory = choice == 1;
 
-            vector<int> sizes;
-
-            vector<int> modes = { 1, 2 };
-
-            vector<int> blocks = { 256 };
-
-            // Select matrix sizes
-
-            if (choice == 1)
+            if (!automated)
             {
-                sizes =
-                {
-                    readInt(
-                        "Matrix size (2 - 8192): ",
-                        2,
-                        MAX_MATRIX_SIZE
-                    )
-                };
-            }
-            else if (choice == 3)
-            {
-                sizes =
-                {
-                    3, 16, 128,
-                    256, 512, 1025
-                };
-            }
-            else
-            {
-                sizes = MATRIX_SIZES;
+                if (choice == 1)
+                    datasets.push_back(readDatasetPath("Dataset file (.mtx): "));
+                else
+                    datasets = listDatasets(readDatasetPath("Dataset folder: "));
             }
 
             // Select individual model and block size
 
-            if (choice == 1 || choice == 2)
+            if (!automated && (choice == 1 || choice == 2))
             {
                 cout << "\nSelect Programming Model:\n";
 
@@ -1029,7 +1068,7 @@ int main()
 
             if (choice == 5)
             {
-                blocks = CUDA_BLOCK_SIZES;
+                blocks.assign(CUDA_BLOCK_SIZES.begin(), CUDA_BLOCK_SIZES.end());
             }
 
             bool benchmark =
@@ -1046,13 +1085,14 @@ int main()
                 cout << "\nLoading sequential baseline..."
                     << endl;
 
-                baseline = loadBaseline();
-
-                benchmarkPath = getCSVPath(
-                    choice == 5
-                    ? "cuda_scalability.csv"
-                    : "cuda_benchmark.csv"
-                );
+                if (!automated)
+                {
+                    baselinePath = getCSVPath("sequential_benchmark.csv");
+                    outputPath = getCSVPath(choice == 5
+                        ? "cuda_scalability.csv" : "cuda_benchmark.csv");
+                }
+                baseline = loadBaseline(baselinePath);
+                benchmarkPath = outputPath;
 
                 file.open(benchmarkPath);
 
@@ -1082,21 +1122,21 @@ int main()
 
             int totalCombinations =
                 static_cast<int>(
-                    sizes.size() *
+                    datasets.size() *
                     blocks.size() *
                     modes.size()
                     );
 
             int currentCombination = 0;
 
-            for (int n : sizes)
+            bool benchmarkPassed = true;
+            for (const string& filename : datasets)
             {
-                cout << "\nGenerating "
-                    << n << " x " << n
-                    << " matrix..." << endl;
-
-                MatrixData data =
-                    generateMatrix(n);
+                cout << "\nLoading dataset: " << filename << endl;
+                MatrixData data = loadMatrix(filename);
+                const int n = data.n;
+                if (benchmark && !baseline.count(n))
+                    throw runtime_error("Missing sequential baseline for size " + to_string(n));
 
                 for (int blockSize : blocks)
                 {
@@ -1229,11 +1269,8 @@ int main()
 
                         if (benchmark)
                         {
-                            writeResult(
-                                file,
-                                runs,
-                                baseline.at(n)
-                            );
+                            bool casePassed = writeResult(file, runs, baseline.at(n));
+                            benchmarkPassed = benchmarkPassed && casePassed;
                         }
                     }
                 }
@@ -1298,6 +1335,8 @@ int main()
 
                 cout << "====================================\n";
             }
+            if (automated)
+                return (benchmark ? benchmarkPassed : (total > 0 && passed == total)) ? 0 : 1;
         }
 
         cout << "\nProgram terminated.\n";

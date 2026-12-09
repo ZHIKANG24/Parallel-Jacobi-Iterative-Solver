@@ -629,8 +629,8 @@ void displayConfiguration(
         << ": " << config.workers << endl;
 
     cout << setw(28)
-        << "Random Seed"
-        << ": " << RANDOM_SEED << endl;
+        << "Dataset Source"
+        << ": External Matrix Market file\n";
 
     cout << scientific << setprecision(2);
 
@@ -802,13 +802,34 @@ void exportConvergenceHistory(
 // 8. Solve Single Matrix
 // ============================================
 
+string readDatasetPath(const string& message)
+{
+    cout << message;
+    string path;
+    if (!getline(cin, path) || path.empty())
+        throw invalid_argument("A dataset path is required.");
+    if (path.size() >= 2 && path.front() == '"' && path.back() == '"')
+        path = path.substr(1, path.size() - 2);
+    return path;
+}
+
+vector<string> listDatasets(const string& folder)
+{
+    vector<string> files;
+    for (const auto& entry : std::filesystem::directory_iterator(folder))
+    {
+        if (entry.is_regular_file() && entry.path().extension() == ".mtx")
+            files.push_back(entry.path().string());
+    }
+    sort(files.begin(), files.end());
+    if (files.empty())
+        throw runtime_error("No .mtx datasets found in: " + folder);
+    return files;
+}
+
 void runSingleSolver()
 {
-    int n = readInteger(
-        "Enter matrix size (2 - 8192): ",
-        2,
-        MAX_MATRIX_SIZE
-    );
+    string filename = readDatasetPath("Enter dataset file path (.mtx): ");
 
     SolverConfig config;
 
@@ -816,9 +837,9 @@ void runSingleSolver()
     config.recordHistory = true;
     OpenMPModel model = selectModel();
 
-    cout << "\nGenerating coefficient matrix...\n";
+    cout << "\nLoading external coefficient matrix...\n";
 
-    MatrixData data = generateMatrix(n);
+    MatrixData data = loadMatrix(filename);
 
     displayConfiguration(data, config);
 
@@ -844,9 +865,9 @@ void runSingleSolver()
 // 9. Automatic Performance Benchmark
 // ============================================
 
-map<int, double> loadSequentialBaseline();
+map<int, double> loadSequentialBaseline(const std::filesystem::path& path);
 
-void benchmarkCase(const MatrixData& data, const SolverConfig& config,
+bool benchmarkCase(const MatrixData& data, const SolverConfig& config,
     OpenMPModel model, double sequentialTime, ofstream& file)
 {
     const int n = data.n;
@@ -940,7 +961,7 @@ void benchmarkCase(const MatrixData& data, const SolverConfig& config,
             ) / BENCHMARK_RUNS;
 
     double iterationsPerSecond =
-        averageIterations / stats.average;
+        stats.average > 0.0 ? averageIterations / stats.average : 0.0;
 
     cout << "\nAverage Time       : "
         << stats.average << " s\n";
@@ -989,12 +1010,47 @@ void benchmarkCase(const MatrixData& data, const SolverConfig& config,
             "Benchmark CSV write failed."
         );
     }
+    return allPassed;
+}
+
+bool runExternalBenchmark(const vector<string>& datasets,
+    const std::filesystem::path& path,
+    const std::filesystem::path& baselinePath,
+    const vector<int>& workers, const vector<OpenMPModel>& models)
+{
+    SolverConfig config;
+    config.recordHistory = false;
+    const auto baseline = loadSequentialBaseline(baselinePath);
+    ofstream file(path);
+    if (!file) throw runtime_error("Cannot create benchmark CSV.");
+    writeCSVHeader(file);
+    bool allPassed = true;
+    for (const string& filename : datasets)
+    {
+        MatrixData data = loadMatrix(filename);
+        const int n = data.n;
+        if (!baseline.count(n))
+            throw runtime_error("Sequential baseline missing for size " + to_string(n));
+        cout << "\nDataset: " << filename << endl;
+        for (int workersRequested : workers)
+        {
+            config.workers = workersRequested;
+            for (OpenMPModel model : models)
+            {
+                bool passed = benchmarkCase(data, config, model, baseline.at(n), file);
+                allPassed = allPassed && passed;
+            }
+        }
+    }
+    file.close();
+    if (!file) throw runtime_error("Cannot finalize benchmark CSV.");
+    cout << "\nBenchmark completed. CSV saved to:\n" << path.string() << endl;
+    return allPassed;
 }
 
 void runBenchmarkSuite(bool scalability)
 {
-    SolverConfig config;
-    config.recordHistory = false;
+    auto datasets = listDatasets(readDatasetPath("Enter dataset folder path: "));
     vector<int> workers;
     vector<OpenMPModel> models;
     if (scalability)
@@ -1007,27 +1063,9 @@ void runBenchmarkSuite(bool scalability)
         workers.push_back(readInteger("Enter thread count (1 - 16): ", 1, 16));
         models.push_back(selectModel());
     }
-    const auto baseline = loadSequentialBaseline();
-    for (int n : MATRIX_SIZES)
-        if (!baseline.count(n))
-            throw runtime_error("Sequential baseline missing for size " + to_string(n));
-    auto path = getCSVPath(scalability ? "openmp_scalability.csv" : "openmp_benchmark.csv");
-    ofstream file(path);
-    if (!file) throw runtime_error("Cannot create benchmark CSV.");
-    writeCSVHeader(file);
-    for (int n : MATRIX_SIZES)
-    {
-        MatrixData data = generateMatrix(n);
-        for (int workersRequested : workers)
-        {
-            config.workers = workersRequested;
-            for (OpenMPModel model : models)
-                benchmarkCase(data, config, model, baseline.at(n), file);
-        }
-    }
-    file.close();
-    if (!file) throw runtime_error("Cannot finalize benchmark CSV.");
-    cout << "\nBenchmark completed. CSV saved to:\n" << path.string() << endl;
+    runExternalBenchmark(datasets,
+        getCSVPath(scalability ? "openmp_scalability.csv" : "openmp_benchmark.csv"),
+        getCSVPath("sequential_benchmark.csv"), workers, models);
 }
 
 void runBenchmark()
@@ -1046,10 +1084,7 @@ void runCorrectnessTest()
     config.workers = readInteger("Enter thread count (1 - 16): ", 1, 16);
     OpenMPModel model = selectModel();
 
-    vector<int> testSizes =
-    {
-        3, 16, 128, 256, 512, 1025
-    };
+    vector<string> datasets = listDatasets(readDatasetPath("Enter dataset folder path: "));
 
     int passed = 0;
 
@@ -1063,9 +1098,10 @@ void runCorrectnessTest()
         << setw(16) << "Max Error"
         << "Status\n";
 
-    for (int n : testSizes)
+    for (const string& filename : datasets)
     {
-        MatrixData data = generateMatrix(n);
+        MatrixData data = loadMatrix(filename);
+        int n = data.n;
 
         SolverResult result =
             solveOpenMP(
@@ -1097,11 +1133,11 @@ void runCorrectnessTest()
 
     cout << "\nTests passed: "
         << passed << "/"
-        << testSizes.size() << endl;
+        << datasets.size() << endl;
 
     cout << "Final Status: "
         << (passed == static_cast<int>(
-            testSizes.size()
+            datasets.size()
             )
             ? "ALL TESTS PASSED"
             : "SOME TESTS FAILED")
@@ -1112,13 +1148,9 @@ void runCorrectnessTest()
 // ============================================
 // 11. Main Function
 // ============================================
-map<int, double> loadSequentialBaseline()
+map<int, double> loadSequentialBaseline(const std::filesystem::path& path)
 {
     map<int, double> baseline;
-
-    auto path = getCSVPath(
-        "sequential_benchmark.csv"
-    );
 
     ifstream file(path);
 
@@ -1228,8 +1260,61 @@ ParallelMetrics calculateParallelMetrics(
     return metrics;
 }
 
-int main()
+int parseArgument(const string& value, int minimum, int maximum)
 {
+    istringstream input(value);
+    int number;
+    char extra;
+    if (!(input >> number) || (input >> extra) || number < minimum || number > maximum)
+        throw invalid_argument("Invalid numeric argument: " + value);
+    return number;
+}
+
+int main(int argc, char* argv[])
+{
+    if (argc > 1)
+    {
+        try
+        {
+            string mode = argv[1];
+            if (mode == "--check" && argc == 5)
+            {
+                MatrixData data = loadMatrix(argv[2]);
+                SolverConfig config;
+                config.workers = parseArgument(argv[3], 1, 16);
+                auto model = static_cast<OpenMPModel>(parseArgument(argv[4], 1, 3));
+                SolverResult result = solveOpenMP(data, config, model);
+                displayResults(result, data);
+                return result.accuracyPassed ? 0 : 1;
+            }
+            if (mode == "--benchmark" && argc >= 7)
+            {
+                vector<int> workers = { parseArgument(argv[4], 1, 16) };
+                vector<OpenMPModel> models = { static_cast<OpenMPModel>(parseArgument(argv[5], 1, 3)) };
+                vector<string> datasets;
+                for (int i = 6; i < argc; ++i) datasets.push_back(argv[i]);
+                return runExternalBenchmark(datasets, argv[2], argv[3], workers, models) ? 0 : 1;
+            }
+            if (mode == "--scalability" && argc >= 5)
+            {
+                vector<string> datasets;
+                for (int i = 4; i < argc; ++i) datasets.push_back(argv[i]);
+                vector<int> workers(WORKER_COUNTS.begin(), WORKER_COUNTS.end());
+                vector<OpenMPModel> models = { OpenMPModel::LOOP_STATIC, OpenMPModel::LOOP_DYNAMIC, OpenMPModel::SPMD };
+                return runExternalBenchmark(datasets, argv[2], argv[3], workers, models) ? 0 : 1;
+            }
+            cerr << "Usage: Jacobi_OpenMP --check <dataset.mtx> <threads> <model>\n"
+                << "       Jacobi_OpenMP --benchmark <output.csv> <sequential.csv> <threads> <model> <dataset.mtx> [more datasets...]\n"
+                << "       Jacobi_OpenMP --scalability <output.csv> <sequential.csv> <dataset.mtx> [more datasets...]\n";
+            return 2;
+        }
+        catch (const exception& error)
+        {
+            cerr << "Error: " << error.what() << endl;
+            return 1;
+        }
+    }
+
     while (true)
     {
         try

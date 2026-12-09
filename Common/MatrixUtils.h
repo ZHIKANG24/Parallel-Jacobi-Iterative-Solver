@@ -1,8 +1,9 @@
-
 #pragma once
 
 #include <vector>
-#include <random>
+#include <fstream>
+#include <sstream>
+#include <string>
 #include <cmath>
 #include <algorithm>
 #include <stdexcept>
@@ -15,9 +16,9 @@ namespace Jacobi
     // 1. System Configuration
     // ============================================
 
-    constexpr int MAX_MATRIX_SIZE = 8192;
+    constexpr int MAX_MATRIX_SIZE = 16384;
     constexpr int MAX_ITERATIONS = 1000;
-    constexpr int RANDOM_SEED = 42;
+    
 
     constexpr double TOLERANCE = 1e-6;
     constexpr double ERROR_TOLERANCE = 1e-5;
@@ -51,77 +52,197 @@ namespace Jacobi
     }
 
 
-    // ============================================
-    // 4. Automatic Matrix Generation
-    // ============================================
+   // ============================================
+// 4. External Matrix Dataset Loading
+// ============================================
 
-    inline MatrixData generateMatrix(int n)
+inline MatrixData loadMatrix(
+    const std::string& filename)
+{
+    std::ifstream file(filename);
+
+    if (!file.is_open())
     {
-        if (n < 2 || n > MAX_MATRIX_SIZE)
+        throw std::runtime_error(
+            "Unable to open dataset: " + filename
+        );
+    }
+
+    std::string line;
+    std::string banner, object, format;
+    std::string field, symmetry;
+
+    if (!std::getline(file, line))
+    {
+        throw std::runtime_error(
+            "Empty dataset file."
+        );
+    }
+
+    std::istringstream header(line);
+
+    header >> banner >> object >> format
+           >> field >> symmetry;
+
+    if (banner != "%%MatrixMarket" ||
+        object != "matrix" ||
+        format != "coordinate")
+    {
+        throw std::runtime_error(
+            "Unsupported Matrix Market format."
+        );
+    }
+
+    if (field != "real" &&
+        field != "integer" &&
+        field != "pattern")
+    {
+        throw std::runtime_error(
+            "Unsupported matrix data type."
+        );
+    }
+
+    if (symmetry != "general" &&
+        symmetry != "symmetric" &&
+        symmetry != "skew-symmetric")
+    {
+        throw std::runtime_error(
+            "Unsupported matrix symmetry."
+        );
+    }
+
+    int rows = 0;
+    int cols = 0;
+    long long nonzeros = -1;
+
+    while (std::getline(file, line))
+    {
+        if (line.empty() || line[0] == '%')
         {
-            throw std::invalid_argument(
-                "Invalid matrix size."
+            continue;
+        }
+
+        std::istringstream dimensions(line);
+
+        if (!(dimensions >> rows >> cols >> nonzeros))
+        {
+            throw std::runtime_error(
+                "Invalid matrix dimensions."
             );
         }
 
-        MatrixData data;
-
-        data.n = n;
-
-        data.A.resize(
-            static_cast<std::size_t>(n) * n,
-            0.0
-        );
-
-        data.b.resize(n, 0.0);
-        data.expected.resize(n, 1.0);
-
-        std::mt19937 generator(RANDOM_SEED);
-
-        // Generate strictly diagonally dominant matrix
-
-        for (int i = 0; i < n; i++)
-        {
-            double rowSum = 0.0;
-
-            for (int j = 0; j < n; j++)
-            {
-                if (i != j)
-                {
-                    double value =
-                        static_cast<double>(
-                            generator()
-                            ) / 4294967296.0 * 10.0;
-
-                    data.A[index(i, j, n)] = value;
-
-                    rowSum += std::abs(value);
-                }
-            }
-
-            data.A[index(i, i, n)] =
-                rowSum * 1.5 + 1.0;
-        }
-
-        // Generate b using b = A * expected
-
-        for (int i = 0; i < n; i++)
-        {
-            double sum = 0.0;
-
-            for (int j = 0; j < n; j++)
-            {
-                sum += data.A[index(i, j, n)]
-                    * data.expected[j];
-            }
-
-            data.b[i] = sum;
-        }
-
-        return data;
+        break;
     }
 
+    if (rows != cols ||
+        rows < 2 ||
+        rows > MAX_MATRIX_SIZE ||
+        nonzeros < 0)
+    {
+        throw std::invalid_argument(
+            "Invalid matrix size."
+        );
+    }
 
+    MatrixData data;
+
+    data.n = rows;
+
+    data.A.assign(
+        static_cast<std::size_t>(rows) * rows,
+        0.0
+    );
+
+    data.b.assign(rows, 0.0);
+    data.expected.assign(rows, 1.0);
+
+    long long entriesRead = 0;
+
+    while (entriesRead < nonzeros &&
+           std::getline(file, line))
+    {
+        if (line.empty() || line[0] == '%')
+        {
+            continue;
+        }
+
+        std::istringstream entry(line);
+
+        int row = 0;
+        int col = 0;
+        double value = 1.0;
+
+        if (!(entry >> row >> col))
+        {
+            throw std::runtime_error(
+                "Invalid matrix entry."
+            );
+        }
+
+        if (field != "pattern")
+        {
+            if (!(entry >> value))
+            {
+                throw std::runtime_error(
+                    "Invalid matrix value."
+                );
+            }
+        }
+
+        if (row < 1 || row > rows ||
+            col < 1 || col > cols ||
+            !std::isfinite(value))
+        {
+            throw std::runtime_error(
+                "Invalid dataset entry."
+            );
+        }
+
+        row--;
+        col--;
+
+        data.A[index(row, col, rows)] += value;
+
+        if (row != col)
+        {
+            if (symmetry == "symmetric")
+            {
+                data.A[index(col, row, rows)] += value;
+            }
+            else if (symmetry == "skew-symmetric")
+            {
+                data.A[index(col, row, rows)] -= value;
+            }
+        }
+
+        entriesRead++;
+    }
+
+    if (entriesRead != nonzeros)
+    {
+        throw std::runtime_error(
+            "Incomplete dataset file."
+        );
+    }
+
+    // Construct right-hand-side vector
+    // using the original matrix and known solution.
+
+    for (int i = 0; i < rows; i++)
+    {
+        double sum = 0.0;
+
+        for (int j = 0; j < rows; j++)
+        {
+            sum += data.A[index(i, j, rows)]
+                * data.expected[j];
+        }
+
+        data.b[i] = sum;
+    }
+
+    return data;
+}
     // ============================================
     // 5. Validate Matrix Dimensions
     // ============================================
